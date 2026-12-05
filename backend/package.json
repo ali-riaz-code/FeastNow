@@ -8,7 +8,8 @@
     "start": "prisma migrate deploy && node dist/server.js",
     "test": "vitest run",
     "seed": "tsx prisma/seed.ts",
-    "purge:demo": "tsx prisma/purgeDemo.ts"
+    "purge:demo": "tsx prisma/purgeDemo.ts",
+    "purge:accounts": "tsx prisma/purgeAccounts.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.14.0",

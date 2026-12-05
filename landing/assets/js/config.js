@@ -1,3 +1,4 @@
-// API endpoint for the deployed Render backend.
-// Update this URL if the backend location changes.
-export const API_BASE_URL = "https://feastnow.onrender.com";
+// API is served from the same origin (Vercel serverless functions under /api).
+// Empty base = relative requests, so this works on the deployed site and behind
+// any custom domain without a hardcoded host.
+export const API_BASE_URL = "";
