@@ -1,10 +1,11 @@
 // Vercel serverless entry for the FeastNow API.
 //
-// The whole Express app (backend/src/app.ts) is mounted on a single catch-all
-// function (api/[...path].ts). All /api/* requests hit this handler, which
-// keeps the exact same routes and behaviour as the previous always-on server —
-// only the hosting model changed (serverless instead of a long-running node
-// process). No business logic is altered here.
+// A single function (api/index.ts) handles every /api/* request via the
+// "/api/:path*" rewrite in vercel.json (which preserves the original URL, so
+// Express sees e.g. /api/auth/login). This keeps the exact same routes and
+// behaviour as the previous always-on server — only the hosting model changed
+// (serverless instead of a long-running node process). No business logic is
+// altered here.
 //
 // The app is built lazily (on first request) and any startup error is returned
 // as JSON instead of an opaque FUNCTION_INVOCATION_FAILED, so a misconfigured
