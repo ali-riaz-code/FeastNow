@@ -5,38 +5,76 @@
 // keeps the exact same routes and behaviour as the previous always-on server —
 // only the hosting model changed (serverless instead of a long-running node
 // process). No business logic is altered here.
-import { PrismaClient } from "@prisma/client";
+//
+// The app is built lazily (on first request) and any startup error is returned
+// as JSON instead of an opaque FUNCTION_INVOCATION_FAILED, so a misconfigured
+// deployment is self-explanatory.
+import type { IncomingMessage, ServerResponse } from "http";
 import { createApp } from "../backend/src/app";
 import { createBrevoOtpEmailSender } from "../backend/src/lib/mailer";
 
-// Reuse a single PrismaClient across warm invocations to avoid exhausting the
-// database connection limit.
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
-const prisma = globalForPrisma.prisma ?? new PrismaClient();
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+let cachedApp: ReturnType<typeof createApp> | null = null;
 
-const jwtSecret = process.env.JWT_SECRET;
-if (!jwtSecret) {
-  throw new Error("Missing required environment variable: JWT_SECRET.");
+async function buildApp() {
+  if (cachedApp) return cachedApp;
+
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    throw new Error("Missing required environment variable: JWT_SECRET.");
+  }
+
+  // Dynamic import so a Prisma generation problem is caught and reported here
+  // rather than crashing the whole function at module load.
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient();
+
+  const frontendOrigins = (process.env.FRONTEND_ORIGIN ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  // Email (Brevo) is only needed for signup OTPs, not for login. If it is not
+  // configured we install a sender that fails loudly when used, so login keeps
+  // working even if the email vars are missing.
+  const brevoKey = process.env.BREVO_API_KEY;
+  const emailFrom = process.env.EMAIL_FROM ?? "FeastNow <no-reply@feastnow.app>";
+  const sendOtpEmail =
+    brevoKey !== undefined && brevoKey !== ""
+      ? createBrevoOtpEmailSender(brevoKey, emailFrom).send
+      : async () => {
+          throw new Error("Email (Brevo) is not configured on the server.");
+        };
+
+  cachedApp = createApp({ prisma, jwtSecret, frontendOrigins, sendOtpEmail });
+  return cachedApp;
 }
 
-const frontendOrigins = (process.env.FRONTEND_ORIGIN ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json");
+  res.end(JSON.stringify(body));
+}
 
-// Email (Brevo) is only needed for signup OTPs, not for login. If it is not
-// configured we install a sender that fails loudly when used, so login keeps
-// working even if the email vars are missing.
-const brevoKey = process.env.BREVO_API_KEY;
-const emailFrom = process.env.EMAIL_FROM ?? "FeastNow <no-reply@feastnow.app>";
-const sendOtpEmail =
-  brevoKey !== undefined && brevoKey !== ""
-    ? createBrevoOtpEmailSender(brevoKey, emailFrom).send
-    : async () => {
-        throw new Error("Email (Brevo) is not configured on the server.");
-      };
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  // Lightweight, secret-free diagnostic so a broken deploy explains itself.
+  if (req.url === "/api/health" || req.url === "/health") {
+    sendJson(res, 200, {
+      ok: true,
+      env: {
+        jwt: Boolean(process.env.JWT_SECRET),
+        db: Boolean(process.env.DATABASE_URL),
+        brevo: Boolean(process.env.BREVO_API_KEY),
+      },
+    });
+    return;
+  }
 
-const app = createApp({ prisma, jwtSecret, frontendOrigins, sendOtpEmail });
-
-export default app;
+  try {
+    const app = await buildApp();
+    app(req, res);
+  } catch (err) {
+    sendJson(res, 500, {
+      error: err instanceof Error ? err.message : "Internal server error.",
+    });
+  }
+}
