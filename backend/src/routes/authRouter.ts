@@ -54,7 +54,17 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
       otpHash,
       expiresAt: new Date(Date.now() + OTP_TTL_MS),
     });
-    await deps.sendOtpEmail(email, otp);
+
+    try {
+      await deps.sendOtpEmail(email, otp);
+    } catch (err) {
+      // Email delivery failed (e.g. Brevo not configured). Log the OTP so it
+      // can be recovered from server logs, but don't leave the user hanging
+      // with a generic "Something went wrong."
+      console.error(`[OTP] Failed to send verification email to ${email}:`, err);
+      console.error(`[OTP] Verification code for ${email}: ${otp}`);
+      return res.status(500).json({ error: "Could not send verification email. Please try again later." });
+    }
 
     return res.status(200).json({ ok: true });
   }));
