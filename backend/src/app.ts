@@ -32,6 +32,7 @@ export interface AppConfig {
 
 export function createApp(config: AppConfig) {
   const app = express();
+  app.set("trust proxy", true); // needed behind Vercel's proxy for X-Forwarded-For
   app.use(cors({ origin: config.frontendOrigins }));
   // Raised from the 100kb default so owners can submit compressed base64
   // profile/menu photos (stored inline in the existing image URL columns).
