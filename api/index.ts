@@ -50,6 +50,28 @@ async function buildApp() {
   return cachedApp;
 }
 
+// "ok", or a Prisma error code (e.g. P1001 = can't reach the database, P2021/P2022
+// = missing table/column). Codes only: error messages can contain the host name.
+async function checkDatabase(): Promise<string> {
+  try {
+    const { PrismaClient } = await import("@prisma/client");
+    const prisma = new PrismaClient();
+    try {
+      await prisma.user.findFirst();
+      await prisma.otpChallenge.findFirst();
+      await prisma.restaurantProfile.findFirst();
+      await prisma.order.findFirst();
+      await prisma.deliveryPartnerProfile.findFirst();
+    } finally {
+      await prisma.$disconnect();
+    }
+    return "ok";
+  } catch (err) {
+    const e = err as { code?: string; errorCode?: string; name?: string };
+    return e.code ?? e.errorCode ?? e.name ?? "error";
+  }
+}
+
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json");
@@ -64,6 +86,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   if (url === "/api/health" || url === "/health" || url === "/api/index" || url.includes("/health")) {
     sendJson(res, 200, {
       ok: true,
+      database: await checkDatabase(),
       env: {
         jwt: Boolean(process.env.JWT_SECRET),
         db: Boolean(process.env.DATABASE_URL),
@@ -81,4 +104,4 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       error: err instanceof Error ? err.message : "Internal server error.",
     });
   }
-}
+}
