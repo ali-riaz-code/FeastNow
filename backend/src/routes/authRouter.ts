@@ -144,7 +144,8 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
       if (err && typeof err === "object" && "code" in err && (err as { code?: unknown }).code === "P2002") {
         return res.status(409).json({ error: "An account with this email or phone already exists." });
       }
-      throw err;
+      console.error("[signup/verify-otp] create user error:", err);
+      return res.status(500).json({ error: "Account creation failed. Please try again later." });
     }
     await deps.otpRepo.consume(challenge.id);
     const token = signToken({ userId: user.id }, deps.jwtSecret);
