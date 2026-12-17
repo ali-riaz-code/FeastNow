@@ -47,6 +47,7 @@ export function createApp(config: AppConfig) {
   const promoRepo = createPromoRepository(config.prisma);
 
   app.get("/health", (_req, res) => res.status(200).json({ ok: true }));
+  app.get("/api/health", (_req, res) => res.status(200).json({ ok: true }));
   app.use("/api/auth", createAuthRouter({
     userRepo, otpRepo, sendOtpEmail: config.sendOtpEmail, geocode: geocodeAddress, jwtSecret: config.jwtSecret,
   }));

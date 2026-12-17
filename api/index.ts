@@ -57,8 +57,11 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  const url = req.url ?? "";
+
   // Lightweight, secret-free diagnostic so a broken deploy explains itself.
-  if (req.url === "/api/health" || req.url === "/health") {
+  // Matches /api/health, /health, and Vercel-rewritten paths like /api/index.
+  if (url === "/api/health" || url === "/health" || url === "/api/index" || url.includes("/health")) {
     sendJson(res, 200, {
       ok: true,
       env: {
