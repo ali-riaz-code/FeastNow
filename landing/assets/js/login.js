@@ -1,4 +1,4 @@
-import { isValidEmail, isValidPhone, isValidPassword, saveToken, apiPost, showFieldError, clearFieldError } from "./auth.js";
+import { isValidPhone, isValidPassword, saveToken, apiPost, showFieldError, clearFieldError } from "./auth.js";
 
 const form = document.getElementById("login-form");
 const identifierInput = document.getElementById("login-identifier");
@@ -12,8 +12,9 @@ form.addEventListener("submit", async (event) => {
   const identifier = identifierInput.value.trim();
   const password = passwordInput.value;
 
+  const looksLikeEmail = /^[^\s@]+@[^\s@]+$/.test(identifier);
   let hasError = false;
-  if (!identifier || (!isValidEmail(identifier) && !isValidPhone(identifier))) {
+  if (!identifier || (!looksLikeEmail && !isValidPhone(identifier))) {
     showFieldError(identifierInput, "Enter a valid email or phone number.");
     hasError = true;
   }

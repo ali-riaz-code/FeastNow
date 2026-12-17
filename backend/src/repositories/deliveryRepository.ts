@@ -1,5 +1,5 @@
 import type { AvailabilityStatus, OfferStatus, PrismaClient, VehicleType } from "@prisma/client";
-import type { OrderWithItems } from "./orderRepository";
+import { ORDER_INCLUDE, type OrderWithItems } from "./orderRepository";
 
 export interface PartnerView {
   id: string; userId: string; name: string; phone: string; avatarUrl: string | null;
@@ -41,13 +41,6 @@ export interface DeliveryRepository {
   findActiveForPartner(userId: string): Promise<(OrderWithItems & { restaurantLat: number | null; restaurantLng: number | null; restaurantPhone: string | null }) | null>;
   listDeliveredForPartner(userId: string): Promise<{ id: string; orderNumber: number; restaurantName: string; payoutCents: number; deliveredAt: Date }[]>;
 }
-
-const ORDER_INCLUDE = {
-  items: true,
-  customer: { select: { name: true, phone: true } },
-  restaurant: { select: { name: true } },
-  deliveryPartner: { select: { name: true } },
-} as const;
 
 // Restaurant projection carrying the extra lat/lng fields the delivery flows need,
 // layered on top of ORDER_INCLUDE (overrides its `restaurant` select).

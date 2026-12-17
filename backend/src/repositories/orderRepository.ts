@@ -30,7 +30,7 @@ export interface OrderRepository {
   expireOverdue(now: Date, scope: { restaurantId?: string; customerId?: string; orderId?: string }): Promise<number>;
 }
 
-const INCLUDE = {
+export const ORDER_INCLUDE = {
   items: true,
   customer: { select: { name: true, phone: true } },
   restaurant: { select: { name: true } },
@@ -44,17 +44,17 @@ export function createOrderRepository(prisma: PrismaClient): OrderRepository {
       const { items, ...order } = input;
       return prisma.order.create({
         data: { ...order, items: { create: items } },
-        include: INCLUDE,
+        include: ORDER_INCLUDE,
       });
     },
     findById(id) {
-      return prisma.order.findUnique({ where: { id }, include: INCLUDE });
+      return prisma.order.findUnique({ where: { id }, include: ORDER_INCLUDE });
     },
     async listForCustomer(customerId, page, pageSize) {
       const where = { customerId };
       const [orders, total] = await Promise.all([
         prisma.order.findMany({
-          where, include: INCLUDE, orderBy: { createdAt: "desc" },
+          where, include: ORDER_INCLUDE, orderBy: { createdAt: "desc" },
           skip: (page - 1) * pageSize, take: pageSize,
         }),
         prisma.order.count({ where }),
@@ -72,7 +72,7 @@ export function createOrderRepository(prisma: PrismaClient): OrderRepository {
       }
       const [orders, total] = await Promise.all([
         prisma.order.findMany({
-          where, include: INCLUDE, orderBy: { createdAt: "desc" },
+          where, include: ORDER_INCLUDE, orderBy: { createdAt: "desc" },
           skip: (page - 1) * pageSize, take: pageSize,
         }),
         prisma.order.count({ where }),
@@ -92,7 +92,7 @@ export function createOrderRepository(prisma: PrismaClient): OrderRepository {
       if (field) data[field] = now;
       const { count } = await prisma.order.updateMany({ where: { id, status: from }, data });
       if (count === 0) return null;
-      return prisma.order.findUnique({ where: { id }, include: INCLUDE });
+      return prisma.order.findUnique({ where: { id }, include: ORDER_INCLUDE });
     },
     async expireOverdue(now, scope) {
       const { count } = await prisma.order.updateMany({

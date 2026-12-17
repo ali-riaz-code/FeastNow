@@ -61,7 +61,7 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
       } catch (err) {
         // Brevo not configured — log the OTP to server logs so it can be
         // recovered without email, but don't block signup.
-        console.error(`[OTP] Email send failed for ${email}:`, err?.message ?? err);
+        console.error(`[OTP] Email send failed for ${email}:`, err instanceof Error ? err.message : err);
         console.error(`[OTP] Verification code for ${email}: ${otp}`);
       }
 
@@ -163,6 +163,9 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
       return res.status(400).json({ error: "Identifier and password are required." });
     }
     identifier = identifier.trim();
+    if (identifier.includes("@")) {
+      identifier = identifier.toLowerCase();
+    }
 
     const genericError = { error: "Incorrect email/phone or password." };
     const user = await deps.userRepo.findByEmailOrPhone(identifier);

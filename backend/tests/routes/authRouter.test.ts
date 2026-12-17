@@ -90,7 +90,7 @@ describe("POST /api/auth/signup/request-otp", () => {
     expect(res.status).toBe(400);
   });
 
-  it("returns 500 (and does not crash) when sendOtpEmail rejects", async () => {
+  it("returns 200 (and logs OTP without crashing) when sendOtpEmail rejects", async () => {
     const sendOtpEmail = vi.fn().mockRejectedValue(new Error("smtp down"));
     const { app } = buildApp({ sendOtpEmail });
 
@@ -98,8 +98,8 @@ describe("POST /api/auth/signup/request-otp", () => {
       .post("/api/auth/signup/request-otp")
       .send({ email: "new@example.com" });
 
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: "Something went wrong." });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true });
   });
 });
 
