@@ -41,32 +41,34 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
       return res.status(400).json({ error: "A valid email is required." });
     }
 
-    const existing = await deps.userRepo.findByEmail(email);
-    if (existing) {
-      return res.status(409).json({ error: "An account with this email already exists." });
-    }
-
-    await deps.otpRepo.invalidateActiveForEmail(email);
-    const otp = generateOtp();
-    const otpHash = await hashOtp(otp);
-    await deps.otpRepo.create({
-      email,
-      otpHash,
-      expiresAt: new Date(Date.now() + OTP_TTL_MS),
-    });
-
     try {
-      await deps.sendOtpEmail(email, otp);
-    } catch (err) {
-      // Email delivery failed (e.g. Brevo not configured). Log the OTP so it
-      // can be recovered from server logs, but don't leave the user hanging
-      // with a generic "Something went wrong."
-      console.error(`[OTP] Failed to send verification email to ${email}:`, err);
-      console.error(`[OTP] Verification code for ${email}: ${otp}`);
-      return res.status(500).json({ error: "Could not send verification email. Please try again later." });
-    }
+      const existing = await deps.userRepo.findByEmail(email);
+      if (existing) {
+        return res.status(409).json({ error: "An account with this email already exists." });
+      }
 
-    return res.status(200).json({ ok: true });
+      await deps.otpRepo.invalidateActiveForEmail(email);
+      const otp = generateOtp();
+      const otpHash = await hashOtp(otp);
+      await deps.otpRepo.create({
+        email,
+        otpHash,
+        expiresAt: new Date(Date.now() + OTP_TTL_MS),
+      });
+
+      try {
+        await deps.sendOtpEmail(email, otp);
+      } catch (err) {
+        console.error(`[OTP] Failed to send verification email to ${email}:`, err);
+        console.error(`[OTP] Verification code for ${email}: ${otp}`);
+        return res.status(500).json({ error: "Could not send verification email. Please try again later." });
+      }
+
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error("[signup/request-otp] error:", err);
+      return res.status(500).json({ error: "Signup failed. Please try again later." });
+    }
   }));
 
   const MAX_OTP_ATTEMPTS = 5;
