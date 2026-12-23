@@ -8,6 +8,7 @@ import { createFakeOtpRepository } from "../test-helpers/fakeOtpRepository";
 import { hashOtp } from "../../src/lib/otp";
 import { hashPassword } from "../../src/lib/password";
 import { errorHandler } from "../../src/middleware/errorHandler";
+import { OtpEmailDeliveryError } from "../../src/lib/mailer";
 
 const JWT_SECRET = "test-secret";
 
@@ -90,16 +91,29 @@ describe("POST /api/auth/signup/request-otp", () => {
     expect(res.status).toBe(400);
   });
 
-  it("returns 200 (and logs OTP without crashing) when sendOtpEmail rejects", async () => {
-    const sendOtpEmail = vi.fn().mockRejectedValue(new Error("smtp down"));
-    const { app } = buildApp({ sendOtpEmail });
+  it("returns a retryable failure, discards the unsent challenge, and logs no OTP or email", async () => {
+    const sendOtpEmail = vi.fn()
+      .mockRejectedValueOnce(new OtpEmailDeliveryError("sender_ip_not_authorized", 401))
+      .mockResolvedValue(undefined);
+    const { app, otpRepo } = buildApp({ sendOtpEmail });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const email = "new@example.com";
 
-    const res = await request(app)
-      .post("/api/auth/signup/request-otp")
-      .send({ email: "new@example.com" });
+    try {
+      const failed = await request(app).post("/api/auth/signup/request-otp").send({ email });
+      expect(failed.status).toBe(503);
+      expect(failed.body).toEqual({ error: "We couldn't send your verification code. Please try again shortly." });
+      expect(await otpRepo.findActiveForEmail(email)).toBeNull();
+      expect(log.mock.calls).toEqual([
+        ["[signup/request-otp] email delivery failed", { reason: "sender_ip_not_authorized", status: 401 }],
+      ]);
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true });
+      const retried = await request(app).post("/api/auth/signup/request-otp").send({ email });
+      expect(retried.status).toBe(200);
+      expect(await otpRepo.findActiveForEmail(email)).not.toBeNull();
+    } finally {
+      log.mockRestore();
+    }
   });
 });
 

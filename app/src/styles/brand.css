@@ -141,9 +141,6 @@ body {
   outline-width: 3px;
   outline-offset: 2px;
 }
-.tab-bar__tab:focus-visible { outline-offset: -4px; }
-.tab-bar__icon { place-content: center; }
-.tab-bar__tab--active .tab-bar__icon > svg { stroke-width: 2; }
 .dactive__empty-orb, .davail__orb, .dpending__badge {
   box-shadow: inset 0 0 0 4px var(--cream);
 }
@@ -181,7 +178,6 @@ body {
 }
 
 @media (min-width: 760px) {
-  .tab-bar { border-bottom: 3px double var(--line); }
   .cart__checkout { --checkout-paper: var(--off-white); }
   .home .appbar--shop {
     display: block;

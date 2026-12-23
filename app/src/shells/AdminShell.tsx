@@ -20,12 +20,12 @@ const NAV = [
   { to: "/settings", label: "Settings", end: false },
 ];
 
-function AdminSidebar() {
+function AdminHeader() {
   const me = useMe();
   return (
-    <aside className="admin-sidebar">
-      <div className="admin-sidebar__brand"><FeastNowWordmark /></div>
-      <nav className="admin-sidebar__nav" aria-label="Administration">
+    <header className="admin-header">
+      <div className="admin-header__brand"><FeastNowWordmark /></div>
+      <nav className="admin-header__nav" aria-label="Administration">
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end}
             className={({ isActive }) => `admin-navlink${isActive ? " admin-navlink--active" : ""}`}>
@@ -41,18 +41,18 @@ function AdminSidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="admin-sidebar__foot">
-        <NavLink to="/settings" className="admin-sidebar__me">
-          <span className="admin-sidebar__avatar" aria-hidden="true">
+      <div className="admin-header__foot">
+        <NavLink to="/settings" className="admin-header__me" title={me.email} aria-label={me.email}>
+          <span className="admin-header__avatar" aria-hidden="true">
             {me.avatarUrl
               ? <img src={me.avatarUrl} alt="" />
               : <span className="serif">{me.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>}
           </span>
-          <span className="admin-sidebar__who">{me.email}</span>
+          <span className="admin-header__who">{me.email}</span>
         </NavLink>
         <button className="btn-logout" onClick={() => { clearToken(); redirectToLogin(); }}>Log out</button>
       </div>
-    </aside>
+    </header>
   );
 }
 
@@ -61,7 +61,7 @@ export function AdminShell() {
 
   return (
     <div className="admin-shell">
-      <AdminSidebar />
+      <AdminHeader />
       <m.main className="admin-main" key={location.pathname}
         initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.32, ease: easeExpo }}>

@@ -8,9 +8,8 @@ export interface TabDef {
 }
 
 export function TabBar({ tabs }: { tabs: TabDef[] }) {
-
   return (
-    <nav className="tab-bar" aria-label="Main">
+    <nav className="tab-bar" aria-label="Main navigation">
       <Link to="/" className="tab-bar__brand"><FeastNowWordmark /></Link>
       <div className="tab-bar__links">
       {tabs.map((tab) => (

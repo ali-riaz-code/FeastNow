@@ -12,7 +12,7 @@
 // deployment is self-explanatory.
 import type { IncomingMessage, ServerResponse } from "http";
 import { createApp } from "../backend/src/app";
-import { createBrevoOtpEmailSender } from "../backend/src/lib/mailer";
+import { createBrevoOtpEmailSender, OtpEmailDeliveryError } from "../backend/src/lib/mailer";
 
 let cachedApp: ReturnType<typeof createApp> | null = null;
 
@@ -43,7 +43,7 @@ async function buildApp() {
     brevoKey !== undefined && brevoKey !== ""
       ? createBrevoOtpEmailSender(brevoKey, emailFrom).send
       : async () => {
-          throw new Error("Email (Brevo) is not configured on the server.");
+          throw new OtpEmailDeliveryError("not_configured");
         };
 
   cachedApp = createApp({ prisma, jwtSecret, frontendOrigins, sendOtpEmail });
@@ -104,4 +104,4 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       error: err instanceof Error ? err.message : "Internal server error.",
     });
   }
-}
+}

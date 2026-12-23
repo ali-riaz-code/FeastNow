@@ -20,13 +20,27 @@ describe("createBrevoOtpEmailSender", () => {
     expect(body.to).toEqual([{ email: "customer@example.com" }]);
     expect(body.textContent).toContain("482913");
     expect(body.textContent).toContain("10 minutes");
+    expect(body.htmlContent).toContain("<strong>482913</strong>");
   });
 
   it("throws when Brevo returns a non-ok response (so a failed send is never silent)", async () => {
     const fetchFn = vi.fn().mockResolvedValue({ ok: false, status: 401, text: async () => "unauthorized" });
     const sender = createBrevoOtpEmailSender("k", "from@x.com", fetchFn);
 
-    await expect(sender.send("to@x.com", "123456")).rejects.toThrow();
+    await expect(sender.send("to@x.com", "123456")).rejects.toMatchObject({ reason: "authorization_failed", status: 401 });
+  });
+  it("classifies an IP block without including Brevo's raw response", async () => {
+    const fetchFn = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      text: async () => '{"code":"unauthorized","message":"An unrecognized IP address made this request."}',
+    });
+    const sender = createBrevoOtpEmailSender("k", "from@x.com", fetchFn);
+    await expect(sender.send("to@x.com", "123456")).rejects.toMatchObject({
+      reason: "sender_ip_not_authorized",
+      status: 401,
+      message: "sender_ip_not_authorized",
+    });
   });
 });
 

@@ -26,22 +26,6 @@ html { scroll-padding-block-end: calc(var(--nav-clearance) + var(--s-sm)); }
 .shell > .appbar .appbar__row { padding-inline: var(--page-gutter); }
 .screen:has(> .appbar:first-child), .screen.home, .screen.search { padding-top: 0; }
 
-.tab-bar {
-  inset: auto 0 0;
-  transform: none;
-  max-width: none;
-  height: var(--nav-clearance);
-  background: var(--paper);
-}
-.tab-bar__brand { display: none; }
-.tab-bar__links { display: flex; flex: 1; min-width: 0; }
-.tab-bar__pill {
-  inset: 5px 0 auto;
-  margin-inline: auto;
-  transform: none;
-  background: var(--ticket-gold);
-}
-.tab-bar__tab:focus-visible { outline-offset: -3px; }
 .btn-primary, .btn-retry, .btn-secondary, .btn-danger, .btn-logout {
   min-block-size: 44px;
   transition: background-color var(--dur) var(--amici-ease), color var(--dur) var(--amici-ease);
@@ -52,7 +36,6 @@ html { scroll-padding-block-end: calc(var(--nav-clearance) + var(--s-sm)); }
   .btn-primary:not(:disabled):hover { background-color: var(--navy-deep); color: var(--white); }
   :is(.btn-retry, .btn-secondary):not(:disabled):hover { background-color: var(--sky); }
   :is(.btn-danger, .btn-logout):not(:disabled):hover { background-color: var(--ticket-tomato); color: var(--tomato-ink); }
-  .tab-bar__tab:not(.tab-bar__tab--active):hover { color: var(--navy); background: var(--off-white); }
 }
 .inline-back:hover { color: var(--brown-deep); }
 
@@ -183,25 +166,7 @@ html { scroll-padding-block-end: calc(var(--nav-clearance) + var(--s-sm)); }
 .doffer__toast { bottom: calc(var(--nav-clearance) + var(--s-md)); max-width: calc(100% - 2 * var(--page-gutter)); }
 
 /* Admin: full workspace, with navigation and data that wrap independently. */
-.admin-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
-.admin-sidebar {
-  --focus-ring: var(--sky);
-  background: var(--awning-grad);
-  color: var(--cream);
-  border: 0;
-  padding: var(--s-md) var(--page-gutter);
-}
-.admin-sidebar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
-.admin-sidebar__brand { color: var(--cream); font-size: 1.75rem; padding: 0; }
-.admin-sidebar__nav { flex-direction: row; flex-wrap: wrap; gap: var(--s-xs); }
-.admin-sidebar__foot { flex-direction: row; align-items: center; flex-wrap: wrap; }
-.admin-sidebar__who { color: var(--sky); overflow-wrap: anywhere; word-break: normal; }
-.admin-sidebar__foot .btn-logout { margin: 0; color: var(--cream); border-color: var(--line); }
-.admin-sidebar__foot .btn-logout:hover { color: var(--navy); }
-.admin-navlink { color: var(--cream); min-height: 44px; }
-.admin-navlink:hover { background: var(--navy); }
-.admin-navlink--active, .admin-navlink--active:hover { color: var(--navy); background: transparent; }
-.admin-navlink__bar { background: var(--sky); }
+.admin-shell { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 100dvh; }
 .admin-main { max-width: none; min-width: 0; padding: var(--page-space) var(--page-gutter); }
 .admin-screen__title { margin-bottom: var(--page-space); }
 .admin-split { grid-template-columns: minmax(0, 1fr); }
@@ -215,7 +180,6 @@ html { scroll-padding-block-end: calc(var(--nav-clearance) + var(--s-sm)); }
 .admin-row:hover { background: var(--dough); }
 .admin-row--active, .admin-row--active:hover { background: var(--sky); }
 .admin-userrow :is(.admin-row__title, .admin-row__sub) { display: block; }
-.admin-sidebar__avatar { background: var(--sky); color: var(--navy); }
 .admin-pill--warn { background: var(--ticket-gold); color: var(--brown-deep); }
 
 /* Free the reading area when a sticky browse header would occupy much of it. */
@@ -236,13 +200,6 @@ html { scroll-padding-block-end: calc(var(--nav-clearance) + var(--s-sm)); }
   .cart-line__price { min-width: 0; }
   .cart__promo-apply { padding-inline: var(--s-md); }
   .profile__hero { padding: var(--s-md); }
-  .admin-sidebar { gap: var(--s-sm); }
-  .admin-sidebar__nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .admin-navlink { display: grid; place-content: center; padding-inline: 4px; font-size: .875rem; }
-  .admin-sidebar__foot { flex-wrap: nowrap; }
-  .admin-sidebar__me { flex: 1; min-width: 0; min-height: 44px; }
-  .admin-sidebar__who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .admin-sidebar__foot .btn-logout { flex: none; padding-inline: var(--s-md); }
   .admin-metrics { grid-template-columns: minmax(0, 1fr); gap: var(--s-sm); }
   .admin-metric { flex-direction: row; align-items: baseline; gap: var(--s-md); padding: var(--s-sm) var(--s-md); }
   .admin-metric__value { min-inline-size: 3ch; }
@@ -251,32 +208,6 @@ html { scroll-padding-block-end: calc(var(--nav-clearance) + var(--s-sm)); }
 
 @media (min-width: 760px) {
   :root { --nav-clearance: 0px; }
-  .tab-bar {
-    position: relative;
-    inset: auto;
-    height: auto;
-    min-height: 68px;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-xl);
-    padding: var(--s-sm) var(--page-gutter);
-    border-top: 0;
-    border-bottom: 1px solid var(--beige);
-    box-shadow: none;
-  }
-  .tab-bar__brand { display: block; font-size: 1.85rem; font-weight: 650; letter-spacing: -.035em; }
-  .tab-bar__links { flex: 0 1 auto; gap: var(--s-xs); }
-  .tab-bar__tab {
-    flex: 0 0 auto;
-    flex-direction: row;
-    gap: var(--s-sm);
-    min-height: 48px;
-    padding-inline: var(--s-md);
-    border-radius: var(--r-pill);
-    font-size: .9375rem;
-  }
-  .tab-bar__pill { inset: 0; width: auto; height: auto; }
-  .tab-bar__badge { right: -8px; top: -8px; }
   .home .appbar {
     display: grid;
     grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr);
@@ -347,16 +278,6 @@ html { scroll-padding-block-end: calc(var(--nav-clearance) + var(--s-sm)); }
 }
 
 @media (min-width: 1050px) {
-  .admin-shell { grid-template-columns: clamp(200px, 17vw, 265px) minmax(0, 1fr); }
-  .admin-sidebar {
-    position: sticky;
-    top: 0;
-    height: 100dvh;
-    overflow-y: auto;
-    padding: var(--s-xl) var(--s-lg);
-  }
-  .admin-sidebar__nav, .admin-sidebar__foot { flex-direction: column; align-items: stretch; }
-  .admin-sidebar__nav { flex-wrap: nowrap; }
   .admin-main { padding-inline: clamp(32px, 3.7vw, 72px); }
   .admin-promoform { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
 }

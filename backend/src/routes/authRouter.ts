@@ -7,6 +7,7 @@ import { hashPassword, comparePassword } from "../lib/password";
 import { signToken } from "../lib/jwt";
 import { createOtpRequestLimiter, createLoginLimiter } from "../middleware/rateLimit";
 import { asyncHandler } from "../middleware/asyncHandler";
+import { OtpEmailDeliveryError } from "../lib/mailer";
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 
@@ -50,7 +51,7 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
       await deps.otpRepo.invalidateActiveForEmail(email);
       const otp = generateOtp();
       const otpHash = await hashOtp(otp);
-      await deps.otpRepo.create({
+      const challenge = await deps.otpRepo.create({
         email,
         otpHash,
         expiresAt: new Date(Date.now() + OTP_TTL_MS),
@@ -59,10 +60,13 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
       try {
         await deps.sendOtpEmail(email, otp);
       } catch (err) {
-        // Brevo not configured — log the OTP to server logs so it can be
-        // recovered without email, but don't block signup.
-        console.error(`[OTP] Email send failed for ${email}:`, err instanceof Error ? err.message : err);
-        console.error(`[OTP] Verification code for ${email}: ${otp}`);
+        // Discard only this request's challenge in case another send is in flight.
+        const failure = err instanceof OtpEmailDeliveryError
+          ? { reason: err.reason, status: err.status }
+          : { reason: "transport_failed" };
+        console.error("[signup/request-otp] email delivery failed", failure);
+        await deps.otpRepo.consume(challenge.id);
+        return res.status(503).json({ error: "We couldn't send your verification code. Please try again shortly." });
       }
 
       return res.status(200).json({ ok: true });
