@@ -41,7 +41,8 @@ export function CustomerShell() {
     { to: "/profile", label: "Profile", icon: ProfileIcon, end: false },
   ];
   return (
-    <div className="shell">
+    <div className="shell shell--customer">
+      <TabBar tabs={tabs} />
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<HomeScreen />} />
@@ -53,7 +54,6 @@ export function CustomerShell() {
           <Route path="/profile" element={<ProfileScreen />} />
         </Routes>
       </AnimatePresence>
-      <TabBar tabs={tabs} />
     </div>
   );
 }

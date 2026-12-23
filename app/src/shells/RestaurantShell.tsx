@@ -43,7 +43,7 @@ export const RESTAURANT_TABS: TabDef[] = [
   { to: "/profile", label: "Profile", icon: StoreIcon, end: false },
 ];
 
-function RTopBar() {
+function RTopBar({ showCart }: { showCart: boolean }) {
   const { profile, setProfile } = useOwner();
   const [busy, setBusy] = useState(false);
 
@@ -64,6 +64,8 @@ function RTopBar() {
   return (
     <AppHeader
       title={profile.name}
+      subtitle={showCart ? "Kitchen orders" : undefined}
+      illustration={showCart ? "kitchen" : undefined}
       actions={
         <button
           type="button"
@@ -94,10 +96,11 @@ function OfflineBanner() {
 
 function RestaurantRoutes() {
   const location = useLocation();
-  const hideBar = location.pathname === "/" || location.pathname.startsWith("/orders/");
+  const hideBar = location.pathname.startsWith("/orders/");
   return (
     <>
-      {!hideBar && <RTopBar />}
+      <TabBar tabs={RESTAURANT_TABS} />
+      {!hideBar && <RTopBar showCart={location.pathname === "/"} />}
       <OfflineBanner />
       <NewOrderWatcher />
       <AnimatePresence mode="wait">
@@ -112,14 +115,13 @@ function RestaurantRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
-      <TabBar tabs={RESTAURANT_TABS} />
     </>
   );
 }
 
 export function RestaurantShell() {
   return (
-    <div className="shell">
+    <div className="shell shell--restaurant">
       <OwnerProvider>
         <RestaurantRoutes />
       </OwnerProvider>

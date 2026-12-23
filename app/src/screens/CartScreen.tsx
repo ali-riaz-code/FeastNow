@@ -151,8 +151,10 @@ export function CartScreen() {
   const total = subtotal + DELIVERY_FEE_CENTS - discount;
   return (
     <Screen className="cart">
-      <h1 className="serif">Your basket</h1>
-      <p className="cart__from">from <Link to={`/restaurant/${cart.restaurantId}`}>{cart.restaurantName}</Link></p>
+      <header className="cart__heading">
+        <h1 className="serif">Your basket</h1>
+        <p className="cart__from">from <Link to={`/restaurant/${cart.restaurantId}`}>{cart.restaurantName}</Link></p>
+      </header>
 
       <section className="cart__lines" aria-label="Basket items">
         <AnimatePresence>
@@ -181,85 +183,87 @@ export function CartScreen() {
         </AnimatePresence>
       </section>
 
-      <label className="cart__field">
-        <span>Delivery address</span>
-        <input type="text" value={address} autoComplete="street-address"
-          onChange={(e) => setAddress(e.target.value)} placeholder="House, street, area" />
-        {addressError && <span className="cart__error" role="alert">{addressError}</span>}
-      </label>
-      <label className="cart__field">
-        <span>Note for the restaurant (optional)</span>
-        <textarea value={note} maxLength={500} rows={2}
-          onChange={(e) => setNote(e.target.value)} placeholder="e.g. extra spicy, ring the bell" />
-      </label>
+      <div className="cart__checkout">
+        <label className="cart__field">
+          <span>Delivery address</span>
+          <input type="text" value={address} autoComplete="street-address"
+            onChange={(e) => setAddress(e.target.value)} placeholder="House, street, area" />
+          {addressError && <span className="cart__error" role="alert">{addressError}</span>}
+        </label>
+        <label className="cart__field">
+          <span>Note for the restaurant (optional)</span>
+          <textarea value={note} maxLength={500} rows={2}
+            onChange={(e) => setNote(e.target.value)} placeholder="e.g. extra spicy, ring the bell" />
+        </label>
 
-      <section className="cart__promo" aria-label="Promo code">
-        {appliedPromo ? (
-          <div className="cart__promo-applied">
-            <div className="cart__promo-tag">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1-.6-1.4V4a1 1 0 0 1 1-1h8a2 2 0 0 1 1.4.6l7.4 7.4a2 2 0 0 1 0 2.8Z" />
-                <circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" />
-              </svg>
-              <span><strong>{appliedPromo.code}</strong> applied</span>
+        <section className="cart__promo" aria-label="Promo code">
+          {appliedPromo ? (
+            <div className="cart__promo-applied">
+              <div className="cart__promo-tag">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1-.6-1.4V4a1 1 0 0 1 1-1h8a2 2 0 0 1 1.4.6l7.4 7.4a2 2 0 0 1 0 2.8Z" />
+                  <circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" />
+                </svg>
+                <span><strong>{appliedPromo.code}</strong> applied</span>
+              </div>
+              <button type="button" className="cart__promo-remove" onClick={removePromo}>Remove</button>
             </div>
-            <button type="button" className="cart__promo-remove" onClick={removePromo}>Remove</button>
-          </div>
-        ) : (
-          <div className="cart__promo-entry">
-            <input
-              type="text" value={promoInput} autoCapitalize="characters" autoComplete="off"
-              onChange={(e) => { setPromoInput(e.target.value); setPromoError(""); }}
-              placeholder="Promo code"
-              aria-label="Promo code"
-            />
-            <button
-              type="button" className="cart__promo-apply"
-              disabled={checkingPromo || !promoInput.trim()}
-              onClick={() => void applyPromo()}
-            >
-              {checkingPromo ? "Checking…" : "Apply"}
-            </button>
-          </div>
-        )}
-        {promoError && <span className="cart__error" role="alert">{promoError}</span>}
-      </section>
-
-      <section className="cart__totals" aria-label="Price breakdown">
-        <div><span>Subtotal</span><span className="mono">{formatPrice(subtotal)}</span></div>
-        <div><span>Delivery fee</span><span className="mono">{formatPrice(DELIVERY_FEE_CENTS)}</span></div>
-        {discount > 0 && (
-          <div className="cart__totals-discount">
-            <span>Discount ({appliedPromo!.code})</span>
-            <span className="mono">−{formatPrice(discount)}</span>
-          </div>
-        )}
-        <div className="cart__totals-total">
-          <span>Total (cash)</span>
-          <m.span key={total} className="mono" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-            {formatPrice(total)}
-          </m.span>
-        </div>
-      </section>
-
-      {serverError && (
-        <p className="cart__server-error" role="alert">
-          {serverError}
-          {unavailableIds.length > 0 && (
-            <button type="button" className="btn-retry" onClick={removeUnavailable}>Remove unavailable items</button>
+          ) : (
+            <div className="cart__promo-entry">
+              <input
+                type="text" value={promoInput} autoCapitalize="characters" autoComplete="off"
+                onChange={(e) => { setPromoInput(e.target.value); setPromoError(""); }}
+                placeholder="Promo code"
+                aria-label="Promo code"
+              />
+              <button
+                type="button" className="cart__promo-apply"
+                disabled={checkingPromo || !promoInput.trim()}
+                onClick={() => void applyPromo()}
+              >
+                {checkingPromo ? "Checking…" : "Apply"}
+              </button>
+            </div>
           )}
-        </p>
-      )}
+          {promoError && <span className="cart__error" role="alert">{promoError}</span>}
+        </section>
 
-      <m.button
-        type="button"
-        className="btn-primary cart__place"
-        disabled={placing}
-        whileTap={{ scale: 0.97 }}
-        onClick={() => void placeOrder()}
-      >
-        {placing ? "Placing your order…" : "Place order — cash on delivery"}
-      </m.button>
+        <section className="cart__totals" aria-label="Price breakdown">
+          <div><span>Subtotal</span><span className="mono">{formatPrice(subtotal)}</span></div>
+          <div><span>Delivery fee</span><span className="mono">{formatPrice(DELIVERY_FEE_CENTS)}</span></div>
+          {discount > 0 && (
+            <div className="cart__totals-discount">
+              <span>Discount ({appliedPromo!.code})</span>
+              <span className="mono">−{formatPrice(discount)}</span>
+            </div>
+          )}
+          <div className="cart__totals-total">
+            <span>Total (cash)</span>
+            <m.span key={total} className="mono" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
+              {formatPrice(total)}
+            </m.span>
+          </div>
+        </section>
+
+        {serverError && (
+          <p className="cart__server-error" role="alert">
+            {serverError}
+            {unavailableIds.length > 0 && (
+              <button type="button" className="btn-retry" onClick={removeUnavailable}>Remove unavailable items</button>
+            )}
+          </p>
+        )}
+
+        <m.button
+          type="button"
+          className="btn-primary cart__place"
+          disabled={placing}
+          whileTap={{ scale: 0.97 }}
+          onClick={() => void placeOrder()}
+        >
+          {placing ? "Placing your order…" : "Place order — cash on delivery"}
+        </m.button>
+      </div>
     </Screen>
   );
 }

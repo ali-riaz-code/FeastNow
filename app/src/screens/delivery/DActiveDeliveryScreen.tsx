@@ -33,7 +33,7 @@ export function DActiveDeliveryScreen() {
   if (!loaded) {
     return (
       <Screen>
-        <AppHeader title="Active delivery" />
+        <AppHeader title="Active delivery" illustration="delivery" />
         <section className="dactive"><p className="dactive__muted">Loading…</p></section>
       </Screen>
     );
@@ -42,7 +42,7 @@ export function DActiveDeliveryScreen() {
   if (!active) {
     return (
       <Screen>
-        <AppHeader title="Active delivery" />
+        <AppHeader title="Active delivery" illustration="delivery" />
         <section className="dactive dactive--empty">
           <div className="dactive__empty-orb" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -86,7 +86,7 @@ export function DActiveDeliveryScreen() {
 
   return (
     <Screen>
-      <AppHeader title="Active delivery" />
+      <AppHeader title="Active delivery" illustration="delivery" />
       <section className="dactive">
       <div className="dactive__card">
         <div className="dactive__stage attn-pulse" data-stage={order.status}>
@@ -104,7 +104,12 @@ export function DActiveDeliveryScreen() {
 
         <div className="dactive__links">
           {destination ? (
-            <a className="btn-primary dactive__nav" href={mapsUrl(destination)} target="_blank" rel="noreferrer">Navigate</a>
+            <a className="btn-primary dactive__nav" href={mapsUrl(destination)} target="_blank" rel="noreferrer">
+              Navigate
+              <svg className="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12h15m-6-6 6 6-6 6" />
+              </svg>
+            </a>
           ) : null}
           {callNumber ? <a className="dactive__call" href={`tel:${callNumber}`}>Call</a> : null}
         </div>

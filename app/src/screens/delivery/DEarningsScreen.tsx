@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { m, useMotionValue, useTransform, animate } from "motion/react";
+import { m, useMotionValue, useTransform, animate, useReducedMotion } from "motion/react";
 import { apiGet, NetworkError } from "../../lib/api";
 import { formatOrderNumber, formatPrice } from "../../lib/format";
 import type { EarningsDTO } from "../../lib/types";
 import { Screen } from "../../components/Screen";
+import { AppHeader } from "../../components/AppHeader";
 import { staggerParent, staggerChild } from "../../lib/motion";
 
 function formatDeliveredAt(iso: string): string {
@@ -14,13 +15,15 @@ function formatDeliveredAt(iso: string): string {
 
 /** Animates a rupee amount up from zero on mount, formatted like the rest of the app. */
 function CountUpPrice({ cents }: { cents: number }) {
+  const reduceMotion = useReducedMotion();
   const mv = useMotionValue(0);
   const text = useTransform(mv, (v) => formatPrice(v));
   useEffect(() => {
-    const controls = animate(mv, cents, { duration: 0.9, ease: [0.16, 1, 0.3, 1] });
+    if (reduceMotion) return;
+    const controls = animate(mv, cents, { duration: 0.45, ease: [0.19, 1, 0.22, 1] });
     return () => controls.stop();
-  }, [cents, mv]);
-  return <m.span className="dearn__card-amount mono">{text}</m.span>;
+  }, [cents, mv, reduceMotion]);
+  return <m.span className="dearn__card-amount mono">{reduceMotion ? formatPrice(cents) : text}</m.span>;
 }
 
 export function DEarningsScreen() {
@@ -36,6 +39,7 @@ export function DEarningsScreen() {
   if (error) {
     return (
       <Screen>
+        <AppHeader title="Earnings" />
         <section className="dearn"><p className="davail__error" role="alert">{error}</p></section>
       </Screen>
     );
@@ -43,6 +47,7 @@ export function DEarningsScreen() {
   if (!data) {
     return (
       <Screen>
+        <AppHeader title="Earnings" />
         <section className="dearn"><p className="dactive__muted">Loading…</p></section>
       </Screen>
     );
@@ -50,6 +55,7 @@ export function DEarningsScreen() {
 
   return (
     <Screen>
+      <AppHeader title="Earnings" />
       <section className="dearn">
         <div className="dearn__cards">
           <div className="dearn__card">

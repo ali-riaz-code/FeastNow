@@ -40,6 +40,7 @@ function DeliveryRoutes() {
   const location = useLocation();
   return (
     <>
+      <TabBar tabs={DELIVERY_TABS} />
       <AssignmentOfferWatcher />
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
@@ -50,14 +51,13 @@ function DeliveryRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
-      <TabBar tabs={DELIVERY_TABS} />
     </>
   );
 }
 
 export function DeliveryShell() {
   return (
-    <div className="shell">
+    <div className="shell shell--delivery">
       <PartnerProvider>
         <DeliveryRoutes />
       </PartnerProvider>

@@ -60,7 +60,7 @@ export function RMenuScreen() {
     <Screen className="rmenu">
       <SearchBar value={q} onChange={setQ} placeholder="Search your menu" />
       {filtered.length === 0 && <div className="rqueue__empty"><p>No items match “{q}”.</p></div>}
-      <Reveal>
+      <Reveal className="rmenu__groups">
         {[...groups.entries()].map(([category, list]) => (
           <section key={category} className="rmenu__group">
             <h2>{category}</h2>

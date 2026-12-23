@@ -12,10 +12,10 @@ export const springSoft: Transition = { type: "spring", stiffness: 260, damping:
 
 // Whole-screen entrance: fade + rise, and orchestrate children.
 export const screenVariants: Variants = {
-  hidden: { opacity: 0, y: 10 },
+  hidden: { opacity: 0.82, y: 4 },
   show: {
     opacity: 1, y: 0,
-    transition: { duration: 0.42, ease: easeExpo, when: "beforeChildren", staggerChildren: 0.055 },
+    transition: { duration: 0.24, ease: easeExpo, staggerChildren: 0.035 },
   },
 };
 

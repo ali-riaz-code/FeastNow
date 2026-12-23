@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: "./tests",
   use: {
     baseURL: "http://localhost:5173",
-    viewport: { width: 390, height: 844 }, // phone frame
+    viewport: { width: 390, height: 844 },
   },
   webServer: {
     command: "npm run dev",

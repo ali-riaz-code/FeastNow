@@ -1,9 +1,9 @@
-import { useEffect } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { m } from "motion/react";
 import { clearToken, redirectToLogin } from "../lib/session";
 import { useMe } from "../AuthGate";
 import { easeExpo } from "../lib/motion";
+import { FeastNowWordmark } from "../components/FeastNowWordmark";
 import { ADashboardScreen } from "../screens/admin/ADashboardScreen";
 import { AApprovalsScreen } from "../screens/admin/AApprovalsScreen";
 import { AUsersScreen } from "../screens/admin/AUsersScreen";
@@ -24,8 +24,8 @@ function AdminSidebar() {
   const me = useMe();
   return (
     <aside className="admin-sidebar">
-      <div className="admin-sidebar__brand serif">FeastNow</div>
-      <nav className="admin-sidebar__nav">
+      <div className="admin-sidebar__brand"><FeastNowWordmark /></div>
+      <nav className="admin-sidebar__nav" aria-label="Administration">
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end}
             className={({ isActive }) => `admin-navlink${isActive ? " admin-navlink--active" : ""}`}>
@@ -58,12 +58,6 @@ function AdminSidebar() {
 
 export function AdminShell() {
   const location = useLocation();
-  // Break out of the 480px phone frame — this is a back-office.
-  useEffect(() => {
-    const root = document.getElementById("root");
-    root?.classList.add("admin-root");
-    return () => root?.classList.remove("admin-root");
-  }, []);
 
   return (
     <div className="admin-shell">

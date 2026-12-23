@@ -135,6 +135,8 @@ export function HomeScreen() {
   return (
     <Screen className="home" ref={mainRef}>
       <AppHeader
+        title="Explore restaurants"
+        illustration="shop"
         sticky
         leading={
           <button className="location-pill" type="button" aria-label="Delivery address (demo)">

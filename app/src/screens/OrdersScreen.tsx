@@ -45,7 +45,7 @@ export function OrdersScreen() {
   return (
     <Screen className="orders">
       {active.length > 0 && <h1 className="serif">Happening now</h1>}
-      <Reveal>
+      <Reveal className="orders__list" inView={false}>
         {active.map((o) => (
           <RevealItem key={o.id}>
             <Link to={`/orders/${o.id}`} className="order-card order-card--active">
@@ -60,7 +60,7 @@ export function OrdersScreen() {
         ))}
       </Reveal>
       {past.length > 0 && <h2 className="serif">Past orders</h2>}
-      <Reveal>
+      <Reveal className="orders__list" inView={false}>
         {past.map((o) => {
           const tint = o.status === "delivered" ? "order-card--basil"
             : o.status === "rejected" || o.status === "cancelled" ? "order-card--tomato"

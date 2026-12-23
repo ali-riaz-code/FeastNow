@@ -17,6 +17,13 @@
   --basil-deep: #0C6B33; /* basil-family for chip fills under cream text (AA ≥4.5:1) */
   --sky: #C0DEEE;
 
+  --paper: #FFFCF7;
+  --gold-shade: #C59506;
+  --ticket-gold: #F6E3B4;
+  --ticket-tomato: #F5D8D8;
+  --ticket-basil: #DCEBD6;
+  --gold-grad: linear-gradient(145deg, var(--gold), var(--gold-shade));
+
   --ink: var(--navy);
   --bg: var(--cream);
   --muted: var(--brown);

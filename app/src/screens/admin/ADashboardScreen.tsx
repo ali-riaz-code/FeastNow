@@ -4,6 +4,7 @@ import { apiGet } from "../../lib/api";
 import type { AdminMetrics } from "../../lib/types";
 import { Reveal, RevealItem } from "../../components/Reveal";
 import { easeExpo } from "../../lib/motion";
+import { FoodCartAccent } from "../../components/FoodCartAccent";
 
 const CARDS: { key: keyof AdminMetrics; label: string }[] = [
   { key: "activeOrders", label: "Active orders" },
@@ -41,7 +42,10 @@ export function ADashboardScreen() {
 
   return (
     <div className="admin-screen">
-      <h1 className="admin-screen__title">Dashboard</h1>
+      <header className="admin-dashboard__header">
+        <h1 className="admin-screen__title">Admin dashboard</h1>
+        <FoodCartAccent />
+      </header>
       {error && <p className="admin-error">Couldn't load metrics. <button className="btn-retry" onClick={() => void load()}>Retry</button></p>}
       <Reveal className="admin-metrics">
         {CARDS.map((c, i) => (
