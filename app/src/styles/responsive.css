@@ -1,5 +1,6 @@
 /* Authenticated layouts. The landing palette stays consistent across roles,
    with density and column structure adapted to the work on each screen. */
+html { scroll-padding-block-end: calc(var(--nav-clearance) + var(--s-sm)); }
 .shell { min-inline-size: 0; }
 .screen {
   min-inline-size: 0;
@@ -190,7 +191,7 @@
   border: 0;
   padding: var(--s-md) var(--page-gutter);
 }
-.admin-sidebar { flex-direction: column; align-items: stretch; }
+.admin-sidebar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .admin-sidebar__brand { color: var(--cream); font-size: 1.75rem; padding: 0; }
 .admin-sidebar__nav { flex-direction: row; flex-wrap: wrap; gap: var(--s-xs); }
 .admin-sidebar__foot { flex-direction: row; align-items: center; flex-wrap: wrap; }
@@ -217,6 +218,11 @@
 .admin-sidebar__avatar { background: var(--sky); color: var(--navy); }
 .admin-pill--warn { background: var(--ticket-gold); color: var(--brown-deep); }
 
+/* Free the reading area when a sticky browse header would occupy much of it. */
+@media (max-height: 620px) {
+  .home .appbar--sticky { position: relative; }
+}
+
 @media (max-width: 480px) {
   .menu-row, .cart-line {
     display: grid;
@@ -230,11 +236,16 @@
   .cart-line__price { min-width: 0; }
   .cart__promo-apply { padding-inline: var(--s-md); }
   .profile__hero { padding: var(--s-md); }
+  .admin-sidebar { gap: var(--s-sm); }
   .admin-sidebar__nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .admin-navlink { display: grid; place-content: center; padding-inline: 4px; font-size: .875rem; }
-  .admin-sidebar__foot { justify-content: space-between; }
-  .admin-sidebar__me { min-width: 0; }
-  .admin-sidebar__foot .btn-logout { padding-inline: var(--s-md); }
+  .admin-sidebar__foot { flex-wrap: nowrap; }
+  .admin-sidebar__me { flex: 1; min-width: 0; min-height: 44px; }
+  .admin-sidebar__who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-sidebar__foot .btn-logout { flex: none; padding-inline: var(--s-md); }
+  .admin-metrics { grid-template-columns: minmax(0, 1fr); gap: var(--s-sm); }
+  .admin-metric { flex-direction: row; align-items: baseline; gap: var(--s-md); padding: var(--s-sm) var(--s-md); }
+  .admin-metric__value { min-inline-size: 3ch; }
   .rtabs__tab { padding-inline: var(--s-sm); }
 }
 
@@ -306,12 +317,15 @@
   .cart__heading, .order-detail__head, .rdetail__head, .rform > h1, .rform__actions,
   .profile > :is(.appbar, h1, .profile__hero, .profile__seam, .profile__signature) { grid-column: 1 / -1; }
   .profile__hero { padding: var(--page-space); }
-  .rqueue__list { gap: var(--s-lg); }
+  .rqueue__list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: var(--s-lg);
+  }
   .rmenu__group + .rmenu__group { margin-top: 0; }
   .rdetail__assignment { grid-column: 1 / -1; }
   .dactive:not(.dactive--empty):has(.dactive__card) {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 28%);
     align-items: start;
   }
   .dactive__card { grid-row: span 3; padding: var(--page-space); }
