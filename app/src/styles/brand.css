@@ -53,7 +53,7 @@ body {
 }
 .feastnow-wordmark__mark { width: 2rem; height: 2rem; flex: none; }
 
-.appbar--illustrated, .admin-dashboard__header {
+.appbar--illustrated, .shell--restaurant > .appbar, .admin-dashboard__header {
   --brand-paper: var(--paper);
   --focus-ring: var(--navy);
   background:
@@ -62,13 +62,13 @@ body {
   color: var(--navy);
   box-shadow: none;
 }
-.appbar--illustrated {
+.appbar--illustrated, .shell--restaurant > .appbar {
   padding-block: clamp(20px, 3vw, 44px);
   border-bottom: 1px solid var(--beige);
 }
-.appbar--illustrated .appbar__title { color: var(--navy); }
+.appbar--illustrated .appbar__title, .shell--restaurant > .appbar .appbar__title { color: var(--navy); }
 .appbar--illustrated .appbar__subtitle { margin-top: var(--s-sm); color: var(--brown); font-size: 1rem; }
-.appbar--kitchen { --brand-paper: var(--butter); }
+.shell--restaurant > .appbar { --brand-paper: var(--butter); }
 .appbar--delivery { --brand-paper: var(--sky); }
 .appbar--shop .appbar__row {
   flex-direction: column;
@@ -87,13 +87,13 @@ body {
 .appbar--shop .appbar__extra .search-bar input { color: var(--navy); }
 .appbar--shop .appbar__extra .search-bar input::placeholder { color: var(--brown); }
 .appbar--shop .appbar__extra .search-bar:focus-within { border-color: var(--navy); }
-.appbar--kitchen .rtoggle {
+.shell--restaurant > .appbar .rtoggle {
   background: var(--cream);
   color: var(--tomato-ink);
   border-color: var(--line);
 }
-.appbar--kitchen .rtoggle--on { color: var(--basil-deep); }
-.appbar--illustrated::after {
+.shell--restaurant > .appbar .rtoggle--on { color: var(--basil-deep); }
+.appbar--illustrated::after, .shell--restaurant > .appbar::after {
   content: "";
   position: absolute;
   inset: auto 0 0;

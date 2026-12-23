@@ -1,16 +1,13 @@
-/* FeastNow navy navigation with ticket-shaped active states. */
+/* Sky-blue navigation with gold ticket-shaped active states. */
 :is(.tab-bar, .admin-header) {
-  --nav-paper: var(--navy);
-  --nav-ticket: var(--ticket-gold);
-  --focus-ring: var(--gold);
+  --nav-paper: var(--sky);
+  --nav-ticket: var(--gold);
+  --focus-ring: var(--navy);
   background: var(--nav-paper);
-  color: var(--cream);
+  color: var(--navy);
   border-top: 3px solid var(--navy);
   z-index: var(--z-nav);
 }
-.shell--customer .tab-bar { --nav-ticket: var(--gold); }
-.shell--delivery .tab-bar { --nav-ticket: var(--sky); }
-.admin-header { --nav-ticket: var(--sky); }
 
 .tab-dock {
   position: fixed;
@@ -31,7 +28,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--cream);
+  color: inherit;
   font-weight: 600;
   line-height: 1.2;
   transition: background-color var(--dur) var(--amici-ease);
@@ -45,7 +42,6 @@
   font-size: .6875rem;
 }
 .tab-bar__tab--active, .admin-navlink--active { font-weight: 700; }
-.admin-navlink--active, .tab-bar__tab--active .tab-bar__icon { color: var(--navy); }
 .tab-bar__tab:focus-visible, .admin-navlink:focus-visible { outline-offset: -3px; }
 .tab-bar__pill, .admin-navlink__bar {
   position: absolute;
@@ -106,8 +102,8 @@
   height: 32px;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--sky);
-  color: var(--navy);
+  background: var(--navy);
+  color: var(--cream);
   font-size: .8125rem;
 }
 .admin-header__avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -116,7 +112,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--sky);
   font-size: .8125rem;
 }
 .admin-header .btn-logout {
@@ -124,14 +119,14 @@
   min-height: 44px;
   margin: 0;
   padding: 0 var(--s-md);
-  border-color: color-mix(in srgb, var(--sky) 40%, transparent);
-  color: var(--cream);
+  border-color: color-mix(in srgb, var(--navy) 55%, var(--nav-paper));
+  color: var(--navy);
 }
 :is(.admin-header, .tab-bar) .feastnow-wordmark__mark { width: 1.75rem; height: 1.75rem; }
 
 @media (hover: hover) {
   .tab-bar__tab:not(.tab-bar__tab--active):hover,
-  .admin-navlink:not(.admin-navlink--active):hover { background: color-mix(in srgb, var(--sky) 16%, var(--navy)); }
+  .admin-navlink:not(.admin-navlink--active):hover { background: color-mix(in srgb, var(--navy) 12%, var(--nav-paper)); }
   .admin-header .btn-logout:hover { background: var(--ticket-tomato); color: var(--tomato-ink); }
 }
 
@@ -200,7 +195,6 @@
     border-radius: var(--r-sm);
     font-size: .9375rem;
   }
-  .tab-bar__tab--active { color: var(--navy); }
   .tab-bar__pill { inset: 0; width: auto; height: auto; border-radius: inherit; }
   :is(.tab-bar__pill, .admin-navlink__bar) {
     background-image:
