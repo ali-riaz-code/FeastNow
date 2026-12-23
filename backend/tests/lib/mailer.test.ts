@@ -1,5 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { createBrevoOtpEmailSender, parseSender } from "../../src/lib/mailer";
+import { createBrevoOtpEmailSender, createConfiguredOtpEmailSender, parseSender } from "../../src/lib/mailer";
+
+const { createTransport } = vi.hoisted(() => ({ createTransport: vi.fn() }));
+vi.mock("nodemailer", () => ({ default: { createTransport } }));
 
 const BREVO_SEND_URL = "https://api.brevo.com/v3/smtp/email";
 
@@ -40,6 +43,85 @@ describe("createBrevoOtpEmailSender", () => {
       reason: "sender_ip_not_authorized",
       status: 401,
       message: "sender_ip_not_authorized",
+    });
+  });
+});
+
+describe("configured OTP email", () => {
+  const smtpEnv = {
+    BREVO_API_KEY: "existing-api-key",
+    BREVO_SMTP_LOGIN: "test@smtp-brevo.com",
+    BREVO_SMTP_KEY: "test-smtp-key",
+    EMAIL_FROM: "FeastNow <no-reply@example.com>",
+  };
+
+  it("selects authenticated SMTP with required TLS and submits one OTP", async () => {
+    const sendMail = vi.fn().mockResolvedValue({ accepted: ["customer@example.com"] });
+    createTransport.mockReturnValueOnce({ sendMail });
+    const sender = createConfiguredOtpEmailSender(smtpEnv)!;
+
+    await sender.send("customer@example.com", "482913");
+
+    expect(createTransport).toHaveBeenLastCalledWith(expect.objectContaining({
+      host: "smtp-relay.brevo.com",
+      port: 587,
+      secure: false,
+      requireTLS: true,
+      auth: { user: "test@smtp-brevo.com", pass: "test-smtp-key" },
+    }));
+    expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({
+      from: { name: "FeastNow", address: "no-reply@example.com" },
+      to: [{ name: "", address: "customer@example.com" }],
+      subject: "Your FeastNow verification code",
+      text: expect.stringContaining("482913"),
+      html: expect.stringContaining("<strong>482913</strong>"),
+    }));
+  });
+
+  it.each(["BREVO_SMTP_LOGIN", "BREVO_SMTP_KEY", "EMAIL_FROM"])(
+    "rejects incomplete SMTP configuration missing %s even with an API key",
+    (name) => {
+      expect(createConfiguredOtpEmailSender({ ...smtpEnv, [name]: "" })).toBeNull();
+    }
+  );
+
+  it("still supports existing API-only configuration", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 201 });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const sender = createConfiguredOtpEmailSender({ BREVO_API_KEY: "existing-api-key" })!;
+      await sender.send("customer@example.com", "482913");
+      expect(fetchMock).toHaveBeenCalledWith(BREVO_SEND_URL, expect.objectContaining({
+        headers: expect.objectContaining({ "api-key": "existing-api-key" }),
+      }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("reports SMTP authentication failures without provider text or an API retry", async () => {
+    const sendMail = vi.fn().mockRejectedValue({
+      code: "EAUTH",
+      responseCode: 535,
+      message: "Sensitive provider response",
+    });
+    createTransport.mockReturnValueOnce({ sendMail });
+    const sender = createConfiguredOtpEmailSender(smtpEnv)!;
+
+    await expect(sender.send("customer@example.com", "482913")).rejects.toMatchObject({
+      reason: "authorization_failed",
+      status: 535,
+      message: "authorization_failed",
+    });
+    expect(sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  it("fails if SMTP accepts no recipients", async () => {
+    createTransport.mockReturnValueOnce({ sendMail: vi.fn().mockResolvedValue({ accepted: [] }) });
+    const sender = createConfiguredOtpEmailSender(smtpEnv)!;
+
+    await expect(sender.send("customer@example.com", "482913")).rejects.toMatchObject({
+      reason: "provider_rejected",
     });
   });
 });

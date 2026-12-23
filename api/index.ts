@@ -12,7 +12,7 @@
 // deployment is self-explanatory.
 import type { IncomingMessage, ServerResponse } from "http";
 import { createApp } from "../backend/src/app";
-import { createBrevoOtpEmailSender, OtpEmailDeliveryError } from "../backend/src/lib/mailer";
+import { createConfiguredOtpEmailSender, OtpEmailDeliveryError } from "../backend/src/lib/mailer";
 
 let cachedApp: ReturnType<typeof createApp> | null = null;
 
@@ -37,14 +37,11 @@ async function buildApp() {
   // Email (Brevo) is only needed for signup OTPs, not for login. If it is not
   // configured we install a sender that fails loudly when used, so login keeps
   // working even if the email vars are missing.
-  const brevoKey = process.env.BREVO_API_KEY;
-  const emailFrom = process.env.EMAIL_FROM ?? "FeastNow <no-reply@feastnow.app>";
-  const sendOtpEmail =
-    brevoKey !== undefined && brevoKey !== ""
-      ? createBrevoOtpEmailSender(brevoKey, emailFrom).send
-      : async () => {
-          throw new OtpEmailDeliveryError("not_configured");
-        };
+  const sender = createConfiguredOtpEmailSender(process.env);
+  const sendOtpEmail = async (to: string, otp: string) => {
+    if (!sender) throw new OtpEmailDeliveryError("not_configured");
+    await sender.send(to, otp);
+  };
 
   cachedApp = createApp({ prisma, jwtSecret, frontendOrigins, sendOtpEmail });
   return cachedApp;
@@ -90,7 +87,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       env: {
         jwt: Boolean(process.env.JWT_SECRET),
         db: Boolean(process.env.DATABASE_URL),
-        brevo: Boolean(process.env.BREVO_API_KEY),
+        brevo: Boolean(createConfiguredOtpEmailSender(process.env)),
       },
     });
     return;

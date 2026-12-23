@@ -44,8 +44,21 @@
 
 /* Customer restaurant tickets keep the photo, title and details in reading order. */
 .home .section-warm { --ticket-surround: var(--butter); }
-.home .section-dough { --ticket-surround: var(--dough); }
-.home .all-restaurants { --ticket-surround: var(--off-white); }
+.home .section-brown {
+  --ticket-surround: var(--brown);
+  --rail-ink: var(--cream);
+  --rail-hover-bg: var(--brown-deep);
+  --scale-ink: color-mix(in srgb, var(--brown-deep) 30%, transparent);
+  background-image:
+    radial-gradient(circle at 50% 0, transparent 23px, var(--scale-ink) 24px 26px, transparent 27px),
+    radial-gradient(circle at 50% 0, transparent 23px, var(--scale-ink) 24px 26px, transparent 27px);
+  background-size: 56px 28px;
+  background-position: 0 14px, 28px 0;
+}
+.home .section-brown .section-row__title { color: var(--cream); }
+.home .section-brown .section-row__scroller { scrollbar-color: var(--cream) transparent; }
+.home .section-brown .restaurant-card { --focus-ring: var(--cream); }
+.home .all-restaurants { --ticket-surround: var(--butter); }
 
 .home > .chip-row + .section-warm {
   position: relative;
@@ -78,6 +91,7 @@
 .home .section-row__scroller > :is(.restaurant-card, .skeleton-card) {
   width: min(82vw, clamp(210px, 15vw, 280px));
 }
+.home .section-row__scroller > .restaurant-card { height: auto; }
 .home .restaurant-card {
   --ticket-paper: var(--slot-paper, var(--cream));
   --ticket-pad: 12px;
@@ -154,12 +168,13 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 1.5px solid var(--navy);
+  border: 1.5px solid currentColor;
   border-radius: 50%;
   background: transparent;
-  color: var(--navy);
+  color: var(--rail-ink, var(--navy));
   transition: color var(--dur) var(--ease-out-expo), background-color var(--dur) var(--ease-out-expo);
 }
+.home .section-brown .section-row__controls { --focus-ring: var(--cream); }
 .section-row__controls button:disabled { opacity: .45; cursor: default; }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -169,7 +184,11 @@
   .home .section-row__scroller .restaurant-card:hover { rotate: 0deg; translate: 0 -4px; }
 }
 @media (hover: hover) {
-  .section-row__controls button:not(:disabled):hover { background: var(--navy); color: var(--cream); }
+  .section-row__controls button:not(:disabled):hover {
+    background-color: var(--rail-hover-bg, var(--navy));
+    border-color: var(--rail-ink, var(--navy));
+    color: var(--cream);
+  }
 }
 @media (max-width: 480px) {
   .home .all-restaurants .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }

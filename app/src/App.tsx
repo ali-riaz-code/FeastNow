@@ -21,8 +21,8 @@ export default function App() {
   return (
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
-        <BootIntro />
         <AuthGate>
+          <BootIntro />
           <BrowserRouter basename="/app">
             <RoleShell />
           </BrowserRouter>

@@ -16,6 +16,8 @@ export function isValidPassword(value) {
 
 export function saveToken(token) {
   window.localStorage.setItem(TOKEN_KEY, token);
+  // A successful sign-in starts a new app welcome in this tab.
+  try { window.sessionStorage.removeItem("fn_intro_seen"); } catch { /* storage unavailable */ }
 }
 
 export function getToken() {

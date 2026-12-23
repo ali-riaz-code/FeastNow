@@ -3,7 +3,7 @@
 
 /* Section theme bands — warm palette like the landing page */
 .section-warm { background: var(--butter); margin-inline: calc(-1 * var(--s-md)); padding: var(--s-lg) var(--s-md); }
-.section-dough { background: var(--dough); margin-inline: calc(-1 * var(--s-md)); padding: var(--s-lg) var(--s-md); }
+.section-brown { background: var(--brown); margin-inline: calc(-1 * var(--s-md)); padding: var(--s-lg) var(--s-md); }
 .section-sky { background: var(--sky); margin-inline: calc(-1 * var(--s-md)); padding: var(--s-lg) var(--s-md); }
 .section-cream { background: var(--cream); margin-inline: calc(-1 * var(--s-md)); padding: var(--s-lg) var(--s-md); }
 .section-off-white { background: var(--off-white); margin-inline: calc(-1 * var(--s-md)); padding: var(--s-lg) var(--s-md); }
@@ -130,25 +130,4 @@
 .profile__hint {
   color: var(--brown); font-size: 0.8125rem;
   margin: 0; padding-left: var(--s-xs);
-}
-
-/* Seam ribbon — dotted divider like the landing page section cap */
-.profile__seam {
-  height: 14px;
-  background-color: var(--gold);
-  margin: 0 calc(-1 * var(--s-md));
-  background-image:
-    repeating-linear-gradient(90deg, var(--cream) 0 32px, transparent 32px 80px),
-    repeating-linear-gradient(90deg, var(--cream) 0 32px, transparent 32px 80px);
-  background-size: 100% 4px, 100% 4px;
-  background-position: 0 2px, 36px 8px;
-  background-repeat: repeat-x, repeat-x;
-  mask: linear-gradient(to right, transparent 12px, #000 40px calc(100% - 40px), transparent calc(100% - 12px));
-  -webkit-mask: linear-gradient(to right, transparent 12px, #000 40px calc(100% - 40px), transparent calc(100% - 12px));
-}
-
-/* Signature flourish */
-.profile__signature {
-  text-align: center; font-size: 1.2rem;
-  color: var(--gold-deep); opacity: 0.5; margin: 0;
 }

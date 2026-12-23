@@ -171,7 +171,7 @@ export function HomeScreen() {
               </SectionRow>
             ) : (
               feed.home.sections.map((section, i) => (
-                <div key={section.key} className={i % 2 === 0 ? "section-warm" : "section-dough"}>
+                <div key={section.key} className={i % 2 === 0 ? "section-warm" : "section-brown"}>
                   <SectionRow title={section.title}>
                     {section.restaurants.map((r) => <RestaurantCardView key={r.id} restaurant={r} />)}
                   </SectionRow>
