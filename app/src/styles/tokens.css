@@ -35,7 +35,9 @@
   --line: color-mix(in srgb, var(--brown) 30%, var(--dough));
   --page-gutter: clamp(16px, 4vw, 72px);
   --page-space: clamp(20px, 3vw, 52px);
-  --nav-clearance: calc(64px + env(safe-area-inset-bottom));
+  --tab-height: 64px;
+  --ticker-height: 36px;
+  --nav-clearance: calc(var(--tab-height) + var(--ticker-height) + env(safe-area-inset-bottom));
 
   --ink: var(--navy);
   --bg: var(--cream);

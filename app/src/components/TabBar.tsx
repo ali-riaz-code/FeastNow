@@ -2,6 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import { m } from "motion/react";
 import type { ReactNode } from "react";
 import { FeastNowWordmark } from "./FeastNowWordmark";
+import { AppTicker } from "./AppTicker";
 
 export interface TabDef {
   to: string; label: string; icon: ReactNode; end: boolean; badge?: number;
@@ -9,7 +10,9 @@ export interface TabDef {
 
 export function TabBar({ tabs }: { tabs: TabDef[] }) {
   return (
-    <nav className="tab-bar" aria-label="Main navigation">
+    <div className="tab-dock">
+      <AppTicker />
+      <nav className="tab-bar" aria-label="Main navigation">
       <Link to="/" className="tab-bar__brand"><FeastNowWordmark /></Link>
       <div className="tab-bar__links">
       {tabs.map((tab) => (
@@ -34,5 +37,6 @@ export function TabBar({ tabs }: { tabs: TabDef[] }) {
       ))}
       </div>
     </nav>
+    </div>
   );
 }

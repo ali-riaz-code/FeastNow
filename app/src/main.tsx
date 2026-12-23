@@ -17,6 +17,7 @@ import "./styles/motion-components.css";
 import "./styles/responsive.css";
 import "./styles/brand.css";
 import "./styles/navigation.css";
+import "./styles/browse.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

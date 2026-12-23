@@ -1,0 +1,185 @@
+/* The landing marquee travels the same distance as one complete set. */
+.app-ticker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: var(--ticker-height);
+  min-width: 0;
+  background: var(--navy);
+  border-bottom: 1px solid color-mix(in srgb, var(--sky) 32%, transparent);
+  color: var(--cream);
+  font: 600 clamp(.75rem, 1.2vw, .875rem)/1.2 var(--font-sans);
+}
+.app-ticker__viewport { display: flex; min-width: 0; overflow: hidden; }
+.app-ticker__track {
+  display: flex;
+  flex: 0 0 auto;
+  width: max-content;
+  animation: app-ticker-scroll 34s linear infinite;
+}
+.app-ticker__set {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(20px, 2.5vw, 42px);
+  padding-inline-end: clamp(20px, 2.5vw, 42px);
+  white-space: nowrap;
+}
+.app-ticker__number { font-family: var(--font-mono); }
+.app-ticker__number, .app-ticker__star { color: var(--gold); }
+.app-ticker__viewport:is(:hover, :focus-visible) .app-ticker__track,
+.app-ticker[data-paused="true"] .app-ticker__track { animation-play-state: paused; }
+.app-ticker__toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 0;
+  background: var(--navy);
+  color: var(--cream);
+}
+.app-ticker__toggle:hover { color: var(--gold); background: var(--navy-deep); }
+:is(.app-ticker__toggle, .app-ticker__viewport):focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+.tab-dock .tab-bar, .admin-header { border-top: 0; }
+
+@keyframes app-ticker-scroll { to { transform: translateX(-25%); } }
+
+/* Customer restaurant tickets keep the photo, title and details in reading order. */
+.home .section-warm { --ticket-surround: var(--butter); }
+.home .section-dough { --ticket-surround: var(--dough); }
+.home .all-restaurants { --ticket-surround: var(--off-white); }
+
+.home > .chip-row + .section-warm {
+  position: relative;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.home > .chip-row + .section-warm::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(90deg, var(--cream) 0 30px, transparent 30px 72px) 0 2px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--cream) 0 30px, transparent 30px 72px) 36px 6px / 100% 2px no-repeat,
+    var(--navy);
+  pointer-events: none;
+}
+
+.home .section-row { position: relative; min-width: 0; }
+.home .section-row__scroller {
+  position: relative;
+  gap: clamp(14px, 1.45vw, 26px);
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: var(--s-md) var(--page-gutter) var(--s-lg);
+  scroll-padding-inline: var(--page-gutter);
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+}
+.home .section-row__scroller > :is(.restaurant-card, .skeleton-card) {
+  width: min(82vw, clamp(210px, 15vw, 280px));
+}
+.home .restaurant-card {
+  --ticket-paper: var(--slot-paper, var(--cream));
+  --ticket-pad: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--ticket-pad) var(--ticket-pad) 7px;
+  height: 100%;
+  border-radius: 14px 14px 0 0;
+  background: var(--ticket-paper);
+  text-align: center;
+}
+.home :is(.section-row__scroller, .all-restaurants .grid) > :nth-child(6n+1) { --slot-paper: var(--ticket-gold); }
+.home :is(.section-row__scroller, .all-restaurants .grid) > :nth-child(6n+2) { --slot-paper: var(--cream); }
+.home :is(.section-row__scroller, .all-restaurants .grid) > :nth-child(6n+3) { --slot-paper: var(--ticket-tomato); }
+.home :is(.section-row__scroller, .all-restaurants .grid) > :nth-child(6n+4) { --slot-paper: var(--sky); }
+.home :is(.section-row__scroller, .all-restaurants .grid) > :nth-child(6n+5) { --slot-paper: var(--ticket-basil); }
+.home :is(.section-row__scroller, .all-restaurants .grid) > :nth-child(6n+6) { --slot-paper: var(--beige); }
+.home .restaurant-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 7px;
+  background: radial-gradient(circle at 50% 100%, var(--ticket-surround, var(--cream)) 4px, transparent 4.5px)
+    bottom left / 16px 7px repeat-x;
+  pointer-events: none;
+}
+.home .restaurant-card__media { flex: none; aspect-ratio: 4 / 3; border-radius: 9px; }
+.home .restaurant-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--s-sm) 0 0;
+}
+.home .restaurant-card__name { font-size: clamp(1.05rem, 1.5vw, 1.35rem); }
+.home .restaurant-card__cuisines { margin: var(--s-xs) 0 var(--s-sm); }
+.home .restaurant-card__meta {
+  position: relative;
+  justify-content: center;
+  margin: auto calc(-1 * var(--ticket-pad)) 0;
+  padding: var(--s-sm) var(--ticket-pad) var(--s-md);
+  border-top: 1px dashed var(--line);
+}
+.home .restaurant-card__meta::before, .home .restaurant-card__meta::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  inline-size: 13px;
+  block-size: 13px;
+  border-radius: 50%;
+  background: var(--ticket-surround, var(--cream));
+  pointer-events: none;
+}
+.home .restaurant-card__meta::before { inset-inline-start: -6px; }
+.home .restaurant-card__meta::after { inset-inline-end: -6px; }
+.home .all-restaurants .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+
+.home .section-row__scroller[data-dragging] {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  cursor: grabbing;
+  user-select: none;
+}
+.home .section-row__scroller[data-dragging] .restaurant-card { pointer-events: none; }
+
+.section-row__controls {
+  display: flex;
+  justify-content: center;
+  gap: clamp(36px, 10vw, 160px);
+}
+.section-row__controls button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--navy);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--navy);
+  transition: color var(--dur) var(--ease-out-expo), background-color var(--dur) var(--ease-out-expo);
+}
+.section-row__controls button:disabled { opacity: .45; cursor: default; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home .section-row__scroller .restaurant-card { rotate: var(--ticket-tilt, 0deg); transition: rotate 300ms var(--ease-out-expo), translate 300ms var(--ease-out-expo), box-shadow 300ms var(--ease-out-expo); }
+  .home .section-row__scroller .restaurant-card:nth-child(3n+1) { --ticket-tilt: -1.2deg; }
+  .home .section-row__scroller .restaurant-card:nth-child(3n+2) { --ticket-tilt: 1deg; }
+  .home .section-row__scroller .restaurant-card:hover { rotate: 0deg; translate: 0 -4px; }
+}
+@media (hover: hover) {
+  .section-row__controls button:not(:disabled):hover { background: var(--navy); color: var(--cream); }
+}
+@media (max-width: 480px) {
+  .home .all-restaurants .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-ticker { grid-template-columns: minmax(0, 1fr); }
+  .app-ticker__viewport { overflow-x: auto; scrollbar-width: none; }
+  .app-ticker__track { animation: none; }
+  .app-ticker__set + .app-ticker__set, .app-ticker__toggle { display: none; }
+}
+@media print {
+  .app-ticker { display: none; }
+}

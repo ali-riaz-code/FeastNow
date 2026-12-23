@@ -4,6 +4,7 @@ import { clearToken, redirectToLogin } from "../lib/session";
 import { useMe } from "../AuthGate";
 import { easeExpo } from "../lib/motion";
 import { FeastNowWordmark } from "../components/FeastNowWordmark";
+import { AppTicker } from "../components/AppTicker";
 import { ADashboardScreen } from "../screens/admin/ADashboardScreen";
 import { AApprovalsScreen } from "../screens/admin/AApprovalsScreen";
 import { AUsersScreen } from "../screens/admin/AUsersScreen";
@@ -61,6 +62,7 @@ export function AdminShell() {
 
   return (
     <div className="admin-shell">
+      <AppTicker />
       <AdminHeader />
       <m.main className="admin-main" key={location.pathname}
         initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}

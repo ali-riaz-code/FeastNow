@@ -131,7 +131,7 @@
   body * { visibility: hidden; }
   .printable, .printable * { visibility: visible; }
   .printable { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0; }
-  .rdetail__back, .rdetail__print, .tab-bar, .appbar, .rbanner { display: none !important; }
+  .rdetail__back, .rdetail__print, .tab-dock, .appbar, .rbanner { display: none !important; }
 }
 
 .rmenu { display: flex; flex-direction: column; padding: var(--s-md) var(--s-md) 96px; }
